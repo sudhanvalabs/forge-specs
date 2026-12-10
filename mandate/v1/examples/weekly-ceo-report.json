@@ -1,0 +1,38 @@
+{
+  "format": "forge-mandate/v1",
+  "name": "Weekly CEO report",
+  "role": "Reporting",
+  "owner": "Plant head",
+  "purpose": "Every Monday morning, turn last week's plant records into a one-page report for the CEO: the headline numbers, the three biggest changes and their causes, and what is being done.",
+  "instructions": "Compare last week with the week before, by line. Find the three biggest changes and their causes. Draft one page: a three-line summary, the changes with figures, and what the CEO may need to decide. Every figure comes from the records; do not round away a bad number.",
+  "actions": [
+    "get_kpis",
+    "get_losses",
+    "get_quality_records",
+    "get_costs",
+    "draft_document",
+    "send_document"
+  ],
+  "limits": {
+    "maxSteps": 14,
+    "spend": null
+  },
+  "approvals": [
+    {
+      "action": "send_document",
+      "when": {
+        "kind": "always"
+      },
+      "approver": {
+        "kind": "role",
+        "id": "plant-head"
+      }
+    }
+  ],
+  "trigger": {
+    "kind": "schedule",
+    "cron": "0 7 * * 1",
+    "timeZone": "Asia/Kolkata",
+    "description": "Every Monday at 7:00"
+  }
+}

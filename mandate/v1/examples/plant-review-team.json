@@ -1,0 +1,64 @@
+{
+  "format": "forge-mandate/v1",
+  "name": "Plant review team",
+  "role": "Analysis",
+  "owner": "Plant head",
+  "purpose": "Combine the analysts' findings into one page for the plant head: what matters most this week, where functions pull in different directions, and what must be decided.",
+  "instructions": "Read the analysts' findings. Pick the five things that matter most, ranked by their effect on output, customers or cost, each with figures. Where two analysts disagree, say so. Check any surprising figure before using it.",
+  "actions": [
+    "get_kpis",
+    "draft_document",
+    "send_document"
+  ],
+  "limits": {
+    "maxSteps": 10,
+    "spend": null
+  },
+  "approvals": [
+    {
+      "action": "send_document",
+      "when": {
+        "kind": "recipient",
+        "people": [
+          {
+            "kind": "role",
+            "id": "ceo"
+          }
+        ]
+      },
+      "approver": {
+        "kind": "role",
+        "id": "plant-head"
+      }
+    }
+  ],
+  "team": [
+    {
+      "name": "Production analyst",
+      "focus": "Output and OEE by line, shift and weekday, and the losses behind them.",
+      "instructions": "Find where performance is lowest and what loses the most time.",
+      "actions": [
+        "get_kpis",
+        "get_losses"
+      ]
+    },
+    {
+      "name": "Maintenance analyst",
+      "focus": "Breakdowns, maintenance not done on time, and spares.",
+      "instructions": "Find the machines most likely to fail next, and whether their spares are in stock.",
+      "actions": [
+        "get_maintenance_overview",
+        "get_machine_history",
+        "check_spares"
+      ]
+    },
+    {
+      "name": "Finance analyst",
+      "focus": "Spend against budget, and invoices due.",
+      "instructions": "Give the net overrun and the biggest overruns, and find any invoice that does not match its order.",
+      "actions": [
+        "get_costs"
+      ]
+    }
+  ]
+}

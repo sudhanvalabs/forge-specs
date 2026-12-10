@@ -1,0 +1,38 @@
+{
+  "format": "forge-mandate/v1",
+  "name": "Meeting to actions",
+  "role": "Meeting follow-through",
+  "owner": "Operations team",
+  "purpose": "When the AI note-taker sends a meeting's notes, turn them into decisions, actions with one owner and a due date each, reminders, and a follow-up for the organiser to send.",
+  "instructions": "Read the notes and the transcript. Record each decision in one sentence. Create one action per item, each with exactly one owner who attended and a due date; if nobody took an item, give it to the most likely attendee and say so. Set a reminder before each due date. Draft a short follow-up and ask to send it to the organiser.",
+  "actions": [
+    "read_meeting_notes",
+    "find_people",
+    "record_decision",
+    "create_action",
+    "set_reminder",
+    "draft_document",
+    "send_document"
+  ],
+  "limits": {
+    "maxSteps": 25,
+    "spend": null
+  },
+  "approvals": [
+    {
+      "action": "send_document",
+      "when": {
+        "kind": "always"
+      },
+      "approver": {
+        "kind": "role",
+        "id": "meeting-organiser"
+      }
+    }
+  ],
+  "trigger": {
+    "kind": "input",
+    "source": "meeting_notes",
+    "description": "When the AI note-taker sends a meeting's notes"
+  }
+}

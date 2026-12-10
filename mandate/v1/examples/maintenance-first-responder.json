@@ -1,0 +1,56 @@
+{
+  "format": "forge-mandate/v1",
+  "name": "Maintenance first responder",
+  "role": "Maintenance",
+  "owner": "Maintenance manager, Plant 2",
+  "purpose": "When a machine alarm comes in, find the likely cause, make sure the right work is raised and the right people know, before the machine breaks down.",
+  "instructions": "Read the machine's status and history and the relevant procedure. Decide the most likely cause; if two readings disagree, verify before acting. Raise one work order with the right priority, and order spares only if they are needed and not in stock. Tell the shift supervisor and, for priority 1, the maintenance manager.",
+  "actions": [
+    "get_machine_status",
+    "get_machine_history",
+    "get_sensor_trend",
+    "search_documents",
+    "check_spares",
+    "raise_work_order",
+    "order_spare_part",
+    "notify_person"
+  ],
+  "limits": {
+    "maxSteps": 12,
+    "spend": {
+      "amount": 100000,
+      "currency": "INR"
+    }
+  },
+  "approvals": [
+    {
+      "action": "order_spare_part",
+      "when": {
+        "kind": "valueAbove",
+        "amount": 25000,
+        "currency": "INR"
+      },
+      "approver": {
+        "kind": "role",
+        "id": "maintenance-manager"
+      }
+    },
+    {
+      "action": "raise_work_order",
+      "when": {
+        "kind": "priority",
+        "atLeast": 1
+      },
+      "approver": {
+        "kind": "role",
+        "id": "maintenance-manager"
+      }
+    }
+  ],
+  "trigger": {
+    "kind": "input",
+    "source": "machine_alarms",
+    "description": "When a machine alarm arrives"
+  },
+  "expiresAt": "2027-06-30T23:59:59+05:30"
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sudhanvalabs/forge-specs/mandate/v1/mandate.schema.json",
+  "title": "Forge Mandate, version 1 (draft)",
+  "description": "The rules for one AI agent: its job, the actions it may ask for, its limits, the actions that need a person's approval, and how it is started. Enforced outside the agent. See README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "name", "owner", "purpose", "instructions", "actions", "limits", "approvals"],
+  "properties": {
+    "format": { "const": "forge-mandate/v1" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "role": { "type": "string", "maxLength": 80 },
+    "owner": { "type": "string", "minLength": 1, "maxLength": 120, "description": "The person or team accountable for the agent." },
+    "purpose": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "instructions": { "type": "string", "maxLength": 4000, "description": "Guidance to the agent. Not enforced." },
+    "actions": { "$ref": "#/$defs/actionList" },
+    "readOnly": { "type": "boolean", "default": false },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxSteps", "spend"],
+      "properties": {
+        "maxSteps": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "spend": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/money" }] }
+      }
+    },
+    "approvals": { "type": "array", "items": { "$ref": "#/$defs/approvalRule" } },
+    "trigger": { "$ref": "#/$defs/trigger" },
+    "team": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/teamMember" } },
+    "expiresAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "actionName": { "type": "string", "pattern": "^[a-zA-Z0-9_.-]{1,64}$", "description": "An action's name in the organisation's catalogue, as an MCP tool name." },
+    "actionList": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/actionName" } },
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217" }
+      }
+    },
+    "condition": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "const": "always" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "amount", "currency"], "properties": { "kind": { "const": "valueAbove" }, "amount": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "atLeast"], "properties": { "kind": { "const": "priority" }, "atLeast": { "type": "integer", "minimum": 1 } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "name"], "properties": { "kind": { "const": "flag" }, "name": { "type": "string", "minLength": 1, "maxLength": 64 } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "people"], "properties": { "kind": { "const": "recipient" }, "people": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/principal" } } } }
+      ]
+    },
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["person", "role"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 120, "description": "An identifier in the organisation's own directory." }
+      }
+    },
+    "approvalRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "when", "approver"],
+      "properties": {
+        "action": { "$ref": "#/$defs/actionName" },
+        "when": { "$ref": "#/$defs/condition" },
+        "approver": { "$ref": "#/$defs/principal" }
+      }
+    },
+    "trigger": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "const": "on_demand" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "cron", "timeZone", "description"], "properties": { "kind": { "const": "schedule" }, "cron": { "type": "string", "minLength": 9, "maxLength": 100 }, "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 }, "description": { "type": "string", "maxLength": 200 } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "source", "description"], "properties": { "kind": { "const": "input" }, "source": { "type": "string", "minLength": 1, "maxLength": 64 }, "description": { "type": "string", "maxLength": 200 } } }
+      ]
+    },
+    "teamMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "focus", "instructions", "actions"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "focus": { "type": "string", "maxLength": 300 },
+        "instructions": { "type": "string", "maxLength": 2000 },
+        "actions": { "$ref": "#/$defs/actionList" }
+      }
+    }
+  }
+}
